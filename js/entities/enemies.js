@@ -1,43 +1,18 @@
 const VIEW_DISTANCE = 300;
 
 export default class Ennemy {
-  constructor(game, posX, posY, classe, health, movementSpeed, attackDamage, attackSpeed, range) {
-    this.sprite = game.physics.add.sprite(posX, posY, classe).setOrigin(0, 0);
+  constructor(game, x, y, type, health, movementSpeed, attackDamage, attackSpeed, range) {
+    this.sprite = game.physics.add.sprite(x, y, type).setOrigin(0, 0).setPushable();
     this.sprite.body.setSize(15, 30, 10, 10);
 
-    this.classe = classe;
     this.health = health;
-    this.maxHealth = health;
     this.movementSpeed = movementSpeed;
     this.attackDamage = attackDamage;
     this.attackSpeed = attackSpeed;
     this.range = range; // range (in pixels)
     this.attackOnCD = 0;
+
     this.ennemies = [];
-  }
-
-  setClasse(classe) {
-    this.classe = classe;
-  }
-
-  setHealth(health) {
-    this.health = health;
-  }
-
-  setMovementSpeed(movementSpeed) {
-    this.movementSpeed = movementSpeed;
-  }
-
-  setAttackDamage(attackDamage) {
-    this.attackDamage = attackDamage;
-  }
-
-  setAttackSpeed(attackSpeed) {
-    this.attackSpeed = attackSpeed;
-  }
-
-  setRange(range) {
-    this.range = range;
   }
 
   setTarget(target) {
@@ -54,7 +29,6 @@ export default class Ennemy {
 
   getHurt(damage) {
     this.health -= damage;
-    console.log(this.health)
   }
 
   isAlive() {
@@ -63,11 +37,11 @@ export default class Ennemy {
   }
 
   destroyItself() {
-    this.setTarget(null);
     this.ennemies.forEach(ennemy => {
       ennemy.setTarget(null);
     });
     this.sprite.destroy();
+    this.target.lossTargetFrom(this);
   }
 
   updateIA(game) { // this function is called in the phaser update (main loop)
@@ -91,6 +65,7 @@ export default class Ennemy {
         this.attackCooldown();
         game.time.delayedCall(1000 / this.attackSpeed, this.attackCooldown, [], this);
         this.attackTarget()
+        
       }
     }
   }
